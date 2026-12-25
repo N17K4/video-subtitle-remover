@@ -485,5 +485,17 @@ if __name__ == '__main__':
     sr.sub_areas = args.subtitle_area_coords
     sr.video_out_path = args.output
     config.inpaintMode.value = args.inpaint_mode
+
+    # 强制每帧 inpaint (logo/水印 OCR 检测漏的场景)
+    if args.mask_all_frames:
+        from backend.tools.subtitle_detect import SubtitleDetect as _SD
+        # find_subtitle_frame_no 上游返回 dict {frame_no: [(ymin,ymax,xmin,xmax), ...]}
+        # 我们 fake 全帧返回 sub_areas 当 mask
+        def _all_frames(self, sub_remover=None):
+            n = int(sr.frame_count)
+            return {i + 1: list(sr.sub_areas) for i in range(n)}
+        _SD.find_subtitle_frame_no = _all_frames
+        sr.append_output('[mask-all-frames] OCR 检测已 bypass, 全帧强制 inpaint')
+
     sr.run()
         

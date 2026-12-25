@@ -24,6 +24,10 @@ def parse_args():
         choices=[mode.name.lower().replace('_','-') for mode in InpaintMode],
         help="Inpaint mode, default is sttn-auto"
     )
+    parser.add_argument(
+        "--mask-all-frames", action="store_true",
+        help="跳过 OCR 检测, 每帧都对 sub_area 强制 inpaint (适合 logo / 非文字水印)"
+    )
     args = parser.parse_args()
     args.inpaint_mode = InpaintMode[args.inpaint_mode.replace('-','_').upper()]
     if args.subtitle_area_coords is None:
